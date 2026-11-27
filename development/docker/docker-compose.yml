@@ -23,5 +23,23 @@ services:
       timeout: 5s
       retries: 30
 
+  seed:
+    image: python:3.12-alpine
+
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+    environment:
+      OPENSEARCH_URL: http://opensearch:9200
+
+    volumes:
+      - ./opensearch:/seed:ro
+      - ../fixtures:/fixtures:ro
+
+    command: [ "python", "/seed/seed.py" ]
+
+    restart: "no"
+
 volumes:
   opensearch-data:

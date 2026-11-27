@@ -1,0 +1,50 @@
+[
+  {
+    "id": "1",
+    "title": "Introduction to machine learning",
+    "author": "Jane Smith",
+    "subject": "Computer Science",
+    "year": 2024,
+    "access": "Open"
+  },
+  {
+    "id": "2",
+    "title": "Understanding distributed systems",
+    "author": "Alex Morgan",
+    "subject": "Computer Science",
+    "year": 2023,
+    "access": "Restricted"
+  },
+  {
+    "id": "3",
+    "title": "Advances in public health",
+    "author": "Jane Smith",
+    "subject": "Medicine",
+    "year": 2024,
+    "access": "Open"
+  },
+  {
+    "id": "4",
+    "title": "Machine learning in clinical research",
+    "author": "Sam Wilson",
+    "subject": "Medicine",
+    "year": 2025,
+    "access": "Open"
+  },
+  {
+    "id": "5",
+    "title": "Introduction to quantum mechanics",
+    "author": "Alex Morgan",
+    "subject": "Physics",
+    "year": 2022,
+    "access": "Restricted"
+  },
+  {
+    "id": "6",
+    "title": "Modern approaches to optics",
+    "author": "Sam Wilson",
+    "subject": "Physics",
+    "year": 2025,
+    "access": "Open"
+  }
+]

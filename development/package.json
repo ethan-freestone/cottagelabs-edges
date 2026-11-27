@@ -8,11 +8,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "services:compose": "docker compose -f docker/docker-compose.yml",
-    "services:start": "npm run services:compose -- up -d --wait",
+    "services:start": "npm run services:compose -- up -d --wait opensearch && npm run services:seed",
     "services:stop": "npm run services:compose -- stop",
     "services:destroy": "npm run services:compose -- down -v",
     "services:status": "npm run services:compose -- ps",
-    "services:logs": "npm run services:compose -- logs -f"
+    "services:logs": "npm run services:compose -- logs -f",
+    "services:seed": "npm run services:compose -- run --rm --no-deps seed",
+    "services:reset": "npm run services:destroy && npm run services:start"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",
