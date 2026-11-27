@@ -17,8 +17,28 @@ const query = new window.es.Query({
   trackTotalHits: true
 });
 
+const queryBody = query.objectify();
+
+const response = await fetch("/opensearch/publications/_search", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(queryBody)
+});
+
+if (!response.ok) {
+  throw new Error(await response.text());
+}
+
+const results = await response.json();
+
 console.log("Edges:", window.edges);
-console.log("Query:", query);
+console.log("Query:", queryBody);
+console.log("Results:", results);
 
 document.getElementById("output").textContent =
-  JSON.stringify(query.objectify(), null, 2);
+  JSON.stringify({
+    query: queryBody,
+    results: results.hits
+  }, null, 2);
