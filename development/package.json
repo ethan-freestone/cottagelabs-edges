@@ -6,7 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "services:compose": "docker compose -f docker/docker-compose.yml",
+    "services:start": "npm run services:compose -- up -d --wait",
+    "services:stop": "npm run services:compose -- stop",
+    "services:destroy": "npm run services:compose -- down -v",
+    "services:status": "npm run services:compose -- ps",
+    "services:logs": "npm run services:compose -- logs -f"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",
