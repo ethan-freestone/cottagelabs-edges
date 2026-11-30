@@ -12,33 +12,29 @@ loadScript(jquerySource);
 loadScript(edgesSource);
 loadScript(esSource);
 
-const query = new window.es.Query({
-  size: 10,
-  trackTotalHits: true
+es.requestMethod = "get";
+
+const edge = new edges.Edge({
+  selector: "#output",
+  searchUrl: "/opensearch/publications/_search",
+  datatype: "json",
+
+  openingQuery: new es.Query({
+    size: 10,
+    trackTotalHits: true
+  }),
+
+  callbacks: {
+    "edges:post-render": (edge) => {
+      console.log("Edge:", edge);
+      console.log("Results:", edge.result);
+
+      if (edge.result) {
+        document.getElementById("output").textContent =
+          JSON.stringify(edge.result.results(), null, 2);
+      }
+    }
+  }
 });
 
-const queryBody = query.objectify();
-
-const response = await fetch("/opensearch/publications/_search", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify(queryBody)
-});
-
-if (!response.ok) {
-  throw new Error(await response.text());
-}
-
-const results = await response.json();
-
-console.log("Edges:", window.edges);
-console.log("Query:", queryBody);
-console.log("Results:", results);
-
-document.getElementById("output").textContent =
-  JSON.stringify({
-    query: queryBody,
-    results: results.hits
-  }, null, 2);
+window.developmentEdge = edge;
