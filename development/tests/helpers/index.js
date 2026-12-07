@@ -1,1 +1,2 @@
-export * from './loadEdges.js';
+export * from './loadEdges';
+export * from './edgesHarness';

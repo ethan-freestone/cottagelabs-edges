@@ -1,84 +1,61 @@
 import {
   describe,
-  beforeAll,
   beforeEach,
-  afterEach,
   test,
   expect
 } from "vitest";
 
-import { userEvent } from "vitest/browser";
+import {
+  edgesHarness,
+  waitForSearch,
+  runSearchCycle
+} from "../helpers";
 
-import { loadEdges } from "../../src/loadEdges.js";
-import { createSearchBoxEdge }
-  from "../../pages/search-box/setup.js";
+import { SearchBox }
+  from "../interactors";
 
-let edges;
-let es;
+const harness = edgesHarness();
 
-beforeAll(() => {
-  ({ edges, es } = loadEdges());
-});
-
-describe.each(["bs3", "bs5"])("SearchBox (%s)", (version) => {
-  let container;
+describe.each(["bs3", "bs5"])("SearchBox (%s)", version => {
   let edge;
 
-  const inputSelector =
-    `#edges-${version}-search-box_search_text`;
-
-  const buttonSelector =
-    `.js-edges-${version}-search-box_search_search-button`;
-
   beforeEach(async () => {
-    container = document.createElement("div");
+    const { edges, es } = harness;
 
-    container.innerHTML = `
-      <main id="app">
-        <div id="search"></div>
-        <span id="result-count"></span>
-        <pre id="output"></pre>
-      </main>
-    `;
+    edge = harness.mountEdge({
+      searchUrl: "/opensearch/publications/_search",
 
-    document.body.appendChild(container);
+      openingQuery: new es.Query({
+        size: 10,
+        trackTotalHits: true
+      }),
 
-    edge = createSearchBoxEdge({
-      edges,
-      es,
-      renderer: version,
-      searchUrl: "/opensearch/publications/_search"
+      components: [
+        new edges.components.FullSearchController({
+          id: "search",
+          defaultField: "title",
+
+          renderer: new edges.renderers[version].SearchBox({
+            searchButton: true,
+            freetextSubmitDelay: -1
+          })
+        })
+      ]
     });
 
-    await expect.poll(
-      () => edge.result && !edge.searching
-        ? edge.result.total()
-        : null,
-      { timeout: 10000 }
-    ).toBe(6);
+    await waitForSearch(edge);
   }, 15000);
 
-  afterEach(() => {
-    container?.remove();
+  test("initially returns all publications", () => {
+    expect(edge.result.total()).toBe(6);
   });
 
   describe("searching for optics", () => {
     beforeEach(async () => {
-      const previousResult = edge.result;
-
-      await userEvent.fill(
-        container.querySelector(inputSelector),
-        "optics"
+      await runSearchCycle(
+        edge,
+        () => SearchBox("search").search("optics")
       );
-
-      await userEvent.click(
-        container.querySelector(buttonSelector)
-      );
-
-      await expect.poll(
-        () => edge.result !== previousResult && !edge.searching,
-        { timeout: 10000 }
-      ).toBe(true);
     }, 15000);
 
     test("returns only the matching publication", () => {
@@ -89,10 +66,27 @@ describe.each(["bs3", "bs5"])("SearchBox (%s)", (version) => {
       ]);
     });
 
-    test("preserves the search text after redrawing", () => {
-      expect(
-        container.querySelector(inputSelector).value
-      ).toBe("optics");
+    test("preserves the search text after redrawing", async () => {
+      await expect.element(SearchBox("search").input)
+        .toHaveValue("optics");
+    });
+
+    describe("clearing the search", () => {
+      beforeEach(async () => {
+        await runSearchCycle(
+          edge,
+          () => SearchBox("search").clear()
+        );
+      }, 15000);
+
+      test("returns all publications again", () => {
+        expect(edge.result.total()).toBe(6);
+      });
+
+      test("clears the search input", async () => {
+        await expect.element(SearchBox("search").input)
+          .toHaveValue("");
+      });
     });
   });
 });

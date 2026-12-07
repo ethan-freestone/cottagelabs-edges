@@ -1,90 +1,77 @@
 import {
   describe,
-  beforeAll,
   beforeEach,
-  afterEach,
   test,
   expect,
   vi
 } from "vitest";
 
-import { userEvent } from "vitest/browser";
+import { edgesHarness }
+  from "../helpers";
 
-import { loadEdges } from "../../src/loadEdges.js";
+import { SearchBox }
+  from "../interactors";
 
-let edges;
+const harness = edgesHarness();
 
-beforeAll(() => {
-  ({ edges } = loadEdges());
-});
-
-describe.each(["bs3", "bs5"])("SearchBox (%s)", (version) => {
-  let container;
+describe.each(["bs3", "bs5"])("SearchBox (%s)", version => {
   let component;
-  let renderer;
 
-  const inputSelector =
-    `#edges-${version}-search-box_search_text`;
+  function mountSearchBox(id) {
+    return harness.mountRenderer({
+      id,
 
-  const buttonSelector =
-    `.js-edges-${version}-search-box_search_search-button`;
+      renderer: new harness.edges.renderers[version].SearchBox({
+        searchButton: true,
+        freetextSubmitDelay: -1
+      }),
+
+      state: {
+        searchString: false,
+        searchField: false,
+        fieldOptions: false,
+        setSearchText: vi.fn()
+      }
+    });
+  }
 
   beforeEach(() => {
-    container = document.createElement("div");
-    container.id = "search";
-
-    document.body.appendChild(container);
-
-    const $ = window.jQuery;
-
-    component = {
-      id: "search",
-      context: $(container),
-
-      jq: selector => $(selector, container),
-
-      searchString: false,
-      searchField: false,
-      fieldOptions: false,
-
-      setSearchText: vi.fn()
-    };
-
-    renderer = new edges.renderers[version].SearchBox({
-      searchButton: true,
-      searchButtonText: "Search",
-      freetextSubmitDelay: -1
-    });
-
-    renderer.init(component);
-    renderer.draw();
+    component = mountSearchBox("search");
   });
 
-  afterEach(() => {
-    container?.remove();
-  });
-
-  test("initially renders an empty search input", () => {
-    const input = container.querySelector(inputSelector);
-
-    expect(input.value).toBe("");
+  test("initially renders an empty search input", async () => {
+    await expect.element(SearchBox("search").input)
+      .toHaveValue("");
   });
 
   describe("searching for optics", () => {
     beforeEach(async () => {
-      await userEvent.fill(
-        container.querySelector(inputSelector),
-        "optics"
-      );
-
-      await userEvent.click(
-        container.querySelector(buttonSelector)
-      );
+      await SearchBox("search").search("optics");
     });
 
     test("passes the search text to the component", () => {
       expect(component.setSearchText)
         .toHaveBeenCalledExactlyOnceWith("optics");
+    });
+  });
+
+  describe("with two search boxes", () => {
+    let secondComponent;
+
+    beforeEach(async () => {
+      secondComponent = mountSearchBox("second-search");
+
+      await SearchBox("second-search").search("optics");
+    });
+
+    test("passes the search text to the correct component", () => {
+      expect(secondComponent.setSearchText)
+        .toHaveBeenCalledExactlyOnceWith("optics");
+    });
+
+    test("does not submit the other search box", () => {
+      expect(component.setSearchText)
+        .not.toHaveBeenCalled();
     });
   });
 });

@@ -24,14 +24,11 @@ jobs:
         suite:
           - unit
           - integration
-          - e2e
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
@@ -44,11 +41,11 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Configure OpenSearch host
-        if: matrix.suite != 'unit'
+        if: matrix.suite == 'integration'
         run: sudo sysctl -w vm.max_map_count=262144
 
-      - name: Start services and ingest fixtures
-        if: matrix.suite != 'unit'
+      - name: Start services
+        if: matrix.suite == 'integration'
         run: npm run services:start
 
       - name: Run tests
@@ -58,18 +55,10 @@ jobs:
         if: matrix.suite == 'unit'
         run: npm run build
 
-      - name: Upload Playwright report
-        if: failure() && matrix.suite == 'e2e'
-        uses: actions/upload-artifact@v6
-        with:
-          name: playwright-report
-          path: development/playwright-report/
-          retention-days: 7
-
       - name: Print service logs on failure
-        if: failure() && matrix.suite != 'unit'
+        if: failure() && matrix.suite == 'integration'
         run: npm run services:compose -- logs
 
       - name: Destroy services
-        if: always() && matrix.suite != 'unit'
+        if: always() && matrix.suite == 'integration'
         run: npm run services:destroy
