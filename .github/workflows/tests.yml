@@ -37,3 +37,39 @@ jobs:
 
       - name: Build development application
         run: npm run build
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: development/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure OpenSearch host
+        run: sudo sysctl -w vm.max_map_count=262144
+
+      - name: Start services and ingest fixtures
+        run: npm run services:start
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+      - name: Print service logs on failure
+        if: failure()
+        run: npm run services:compose -- logs
+
+      - name: Destroy services
+        if: always()
+        run: npm run services:destroy
