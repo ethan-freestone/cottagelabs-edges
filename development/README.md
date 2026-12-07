@@ -17,6 +17,7 @@ Generally aim for the "lowest" testing framework that can prove the functionalit
 
 **E2E tests** are written with playwright and exercise Edges as a complete application through a real browser and real interactions with pages. This ensures that functionality that an actual user makes use of is exercised and tested.
 
+Vitest supports both Node and browser-based testing. Tests which require a browser should use the .browser.test.js filer extension. All other Vitest tests use .test.js.
 
 Rendering alone is not enough to force a test to move to e2e. Rendered output and interactions can often be fully testing using JSDOM, and preference should be given to testing this behaviour through Vitest where possible. Functionality which depends on actual browser behaviour, layout or complete user stories should be tested with playwright.
 
@@ -40,15 +41,31 @@ Roughly speaking that means a test should be:
 
 This nested shape (continuing wherever actions in a given order are important) keeps the tests independently executable, rather than a flat structure which _requires_ everything to run to test properly.
 
-### Component Interactors
-NOTE: "Component" here does not necessarily mean Edges component, rather a well-boundaried chunk of functionality which multiple tests must interact with consistently. An Edges component is one such example, but equally an interactor for the entire query handling engine might be appropriate.
+### Development Pages
 
-Component interactors provide a consistent way to interact with and query a defined piece of functionality, without requiring each individual test to understand its underlying implementation or establish its own API for interacting with it.
+The development homepage provides a catalogue of development pages. These pages allow developers to manually trial Edges functionality and provide the environments against which E2E tests can be written.
 
-Interactors should represent meaningful actions for a component as well as state, rather than exposing internal implementation details for tests to use directly.
+Development pages should not depend on test code. Where appropriate, their configuration can be reused by integration tests.
 
-Wherever practical interactors should be aimed to be reusable across all 3 test types, with environment specific behaviour delegated to the appropriate test framework.
 
-Interactors must not bypass the functionality under test. For example, an interactor exercising a rendered search box must interact with the rendered input rather than directly calling the underlying Edges component's search methods.
+### Browser Support
 
-Helpers which construct components, configure their state or prepare test data are separate from interactors and may be used where appropriate within unit and integration tests.
+Browser-based tests run against Chromium by default, with Firefox and WebKit available locally by setting the `TEST_FIREFOX` and `TEST_WEBKIT` environment variables respectively.
+
+```bash
+TEST_FIREFOX=true npm run test:unit
+TEST_WEBKIT=true npm run test:integration
+TEST_FIREFOX=true TEST_WEBKIT=true npm run test:e2e
+```
+
+Developers only need to install the browsers they intend to test against (NOTE: Webkit works against ubuntu, but not Arch based distros currently)
+
+```bash
+npx playwright install chromium
+npx playwright install firefox
+npx playwright install webkit
+```
+
+Additional system dependencies may be required depending on the host operating system.
+
+CI automatically runs all browser-based tests against Chromium, Firefox and WebKit.

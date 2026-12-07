@@ -8,44 +8,23 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: development
+
 jobs:
-  unit-tests:
-    name: Unit Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 5 # Configure timeout... We don't want to eat up free CI minutes
-
-    defaults:
-      run:
-        working-directory: development
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: development/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run unit tests
-        run: npm run test:unit
-
-      - name: Build development application
-        run: npm run build
-
-  integration-tests:
-    name: Integration Tests
-    runs-on: ubuntu-latest
+  tests:
+    name: ${{ matrix.suite }} tests
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
-    defaults:
-      run:
-        working-directory: development
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - unit
+          - integration
+          - e2e
 
     steps:
       - name: Checkout repository
@@ -61,19 +40,36 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
       - name: Configure OpenSearch host
+        if: matrix.suite != 'unit'
         run: sudo sysctl -w vm.max_map_count=262144
 
       - name: Start services and ingest fixtures
+        if: matrix.suite != 'unit'
         run: npm run services:start
 
-      - name: Run integration tests
-        run: npm run test:integration
+      - name: Run tests
+        run: npm run test:${{ matrix.suite }}
+
+      - name: Verify development build
+        if: matrix.suite == 'unit'
+        run: npm run build
+
+      - name: Upload Playwright report
+        if: failure() && matrix.suite == 'e2e'
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report
+          path: development/playwright-report/
+          retention-days: 7
 
       - name: Print service logs on failure
-        if: failure()
+        if: failure() && matrix.suite != 'unit'
         run: npm run services:compose -- logs
 
       - name: Destroy services
-        if: always()
+        if: always() && matrix.suite != 'unit'
         run: npm run services:destroy
