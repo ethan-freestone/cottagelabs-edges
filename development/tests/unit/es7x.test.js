@@ -1,25 +1,13 @@
 import {
   beforeEach,
-  afterEach,
   describe,
   expect,
   it,
   test
 } from "vitest";
 
-import { loadEdgesJSDOM } from "../helpers/loadEdgesJSDOM";
-
-let dom;
-let es;
-
-beforeEach(() => {
-  dom = loadEdgesJSDOM();
-  es = dom.window.es;
-});
-
-afterEach(() => {
-  dom.window.close();
-});
+import { edgesHarnessJSDOM } from "../harnesses/edgesHarnessJSDOM";
+const harness = edgesHarnessJSDOM();
 
 describe("es.Query", () => {
   let query;
@@ -47,7 +35,7 @@ describe("es.Query", () => {
     }
   ])("$testLabel", ({ input, expectedOutput }) => {
     beforeEach(() => {
-      query = query = new es.Query(input);
+      query = query = new harness.es.Query(input);
     });
 
     test('objectify matches expected output', () => {
@@ -58,7 +46,7 @@ describe("es.Query", () => {
 
 describe("es.Result", () => {
   it("extracts documents from search hits", () => {
-    const result = new es.Result({
+    const result = new harness.es.Result({
       raw: {
         hits: {
           total: { value: 2, relation: "eq" },

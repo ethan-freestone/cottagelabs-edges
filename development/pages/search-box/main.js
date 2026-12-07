@@ -1,4 +1,4 @@
-import { loadEdgesBrowser } from "../../src/loadEdgesBrowser.js";
+import { loadEdgesBrowser } from "../../loaders/loadEdgesBrowser.js";
 import { createSearchBoxEdge } from "./setup.js";
 
 const { edges, es } = loadEdgesBrowser();

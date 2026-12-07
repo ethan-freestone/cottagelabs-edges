@@ -6,15 +6,18 @@ import {
 } from "vitest";
 
 import {
-  edgesHarness,
+  edgesHarnessBrowser,
+} from "../harnesses/edgesHarnessBrowser.js";
+
+import {
   waitForSearch,
   runSearchCycle
-} from "../helpers/edgesHarness";
+} from "../helpers";
 
 import { SearchBox }
   from "../interactors";
 
-const harness = edgesHarness();
+const harness = edgesHarnessBrowser();
 
 describe.each(["bs3", "bs5"])("SearchBox (%s)", version => {
   let edge;

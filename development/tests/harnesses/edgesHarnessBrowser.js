@@ -1,14 +1,13 @@
 import {
   beforeAll,
   afterEach,
-  expect
 } from "vitest";
 
 // This import is why we can't index and export * from this file for helpers
-import { loadEdgesBrowser } from "../../src/loadEdgesBrowser.js";
+import { loadEdgesBrowser } from "../../loaders/loadEdgesBrowser";
 
 // Helper harness for deploying an edges application in test scenarios
-export function edgesHarness() {
+export function edgesHarnessBrowser() {
   let runtime;
   const mounted = [];
 
@@ -88,25 +87,4 @@ export function edgesHarness() {
     mountRenderer,
     mountEdge
   };
-}
-
-export async function waitForSearch(
-  edge,
-  previousResult = false
-) {
-  await expect.poll(
-    () => Boolean(
-      edge.result &&
-      edge.result !== previousResult &&
-      !edge.searching
-    ),
-    { timeout: 10000 }
-  ).toBe(true);
-}
-
-export async function runSearchCycle(edge, action) {
-  const previousResult = edge.result;
-
-  await action();
-  await waitForSearch(edge, previousResult);
 }

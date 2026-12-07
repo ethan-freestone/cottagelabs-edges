@@ -6,13 +6,13 @@ import {
   vi
 } from "vitest";
 
-import { edgesHarness }
-  from "../helpers/edgesHarness";
+import { edgesHarnessBrowser }
+  from "../harnesses/edgesHarnessBrowser.js";
 
 import { SearchBox }
   from "../interactors";
 
-const harness = edgesHarness();
+const harness = edgesHarnessBrowser();
 
 describe.each(["bs3", "bs5"])("SearchBox (%s)", version => {
   let component;
