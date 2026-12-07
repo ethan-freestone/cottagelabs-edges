@@ -1,0 +1,16 @@
+import { loadEdges } from "../../src/loadEdges.js";
+import { createSearchBoxEdge } from "./setup.js";
+
+const { edges, es } = loadEdges();
+
+const params = new URLSearchParams(window.location.search);
+const renderer = params.get("renderer") ?? "bs3";
+
+const edge = createSearchBoxEdge({
+  edges,
+  es,
+  renderer,
+  searchUrl: "/opensearch/publications/_search"
+});
+
+window.developmentEdge = edge;
