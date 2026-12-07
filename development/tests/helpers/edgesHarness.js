@@ -4,7 +4,8 @@ import {
   expect
 } from "vitest";
 
-import { loadEdges } from "../../src/loadEdges.js";
+// This import is why we can't index and export * from this file for helpers
+import { loadEdgesBrowser } from "../../src/loadEdgesBrowser.js";
 
 // Helper harness for deploying an edges application in test scenarios
 export function edgesHarness() {
@@ -12,7 +13,7 @@ export function edgesHarness() {
   const mounted = [];
 
   beforeAll(() => {
-    runtime = loadEdges();
+    runtime = loadEdgesBrowser();
     runtime.es.requestMethod = "get";
   });
 

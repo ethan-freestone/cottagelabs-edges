@@ -9,7 +9,7 @@ import {
   edgesHarness,
   waitForSearch,
   runSearchCycle
-} from "../helpers";
+} from "../helpers/edgesHarness";
 
 import { SearchBox }
   from "../interactors";

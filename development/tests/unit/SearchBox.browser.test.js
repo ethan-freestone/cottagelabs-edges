@@ -7,7 +7,7 @@ import {
 } from "vitest";
 
 import { edgesHarness }
-  from "../helpers";
+  from "../helpers/edgesHarness";
 
 import { SearchBox }
   from "../interactors";

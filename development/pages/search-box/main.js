@@ -1,7 +1,7 @@
-import { loadEdges } from "../../src/loadEdges.js";
+import { loadEdgesBrowser } from "../../src/loadEdgesBrowser.js";
 import { createSearchBoxEdge } from "./setup.js";
 
-const { edges, es } = loadEdges();
+const { edges, es } = loadEdgesBrowser();
 
 const params = new URLSearchParams(window.location.search);
 const renderer = params.get("renderer") ?? "bs3";

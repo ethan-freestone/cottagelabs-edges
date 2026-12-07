@@ -8,7 +8,7 @@ const scripts = [
 ];
 
 // Edges requires a browser environment to work, hence JSDOM being necessary for us to run any kind of unit testing
-export function loadEdges({
+export function loadEdgesJSDOM({
   url = "http://localhost/",
   html = '<div id="app"></div>'
 } = {}) {

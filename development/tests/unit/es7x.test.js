@@ -7,13 +7,13 @@ import {
   test
 } from "vitest";
 
-import { loadEdges } from "../helpers";
+import { loadEdgesJSDOM } from "../helpers/loadEdgesJSDOM";
 
 let dom;
 let es;
 
 beforeEach(() => {
-  dom = loadEdges();
+  dom = loadEdgesJSDOM();
   es = dom.window.es;
 });
 

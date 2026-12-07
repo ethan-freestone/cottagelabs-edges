@@ -6,7 +6,7 @@ import {
   test
 } from "vitest";
 
-import { loadEdges } from "../helpers";
+import { loadEdgesJSDOM } from "../helpers/loadEdgesJSDOM";
 
 describe("Edge", () => {
   let dom;
@@ -14,7 +14,7 @@ describe("Edge", () => {
   let es;
 
   beforeEach(() => {
-    dom = loadEdges({
+    dom = loadEdgesJSDOM({
       url: "http://127.0.0.1:9201/"
     });
 

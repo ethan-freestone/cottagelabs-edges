@@ -13,7 +13,7 @@ function loadScript(source) {
   document.head.appendChild(script);
 }
 
-export function loadEdges() {
+export function loadEdgesBrowser() {
   loadScript(jquerySource);
   loadScript(edgesSource);
   loadScript(esSource);
