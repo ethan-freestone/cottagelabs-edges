@@ -7,7 +7,7 @@ import {
   test
 } from "vitest";
 
-import { loadEdges } from "../helpers/loadEdges.js";
+import { loadEdges } from "../helpers";
 
 let dom;
 let es;

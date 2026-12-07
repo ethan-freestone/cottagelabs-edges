@@ -15,8 +15,9 @@
     "services:logs": "npm run services:compose -- logs -f",
     "services:seed": "npm run services:compose -- run --rm --no-deps seed",
     "services:reset": "npm run services:destroy && npm run services:start",
-    "test": "npm run test:unit",
-    "test:unit": "vitest run tests/unit"
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",
