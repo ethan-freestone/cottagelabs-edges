@@ -14,12 +14,16 @@
     "services:status": "npm run services:compose -- ps",
     "services:logs": "npm run services:compose -- logs -f",
     "services:seed": "npm run services:compose -- run --rm --no-deps seed",
-    "services:reset": "npm run services:destroy && npm run services:start"
+    "services:reset": "npm run services:destroy && npm run services:start",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run tests/unit"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",
     "@vitejs/devtools-rolldown": "^0.8.3",
     "@vitejs/devtools-vite": "^0.8.3",
-    "vite": "^8.4.0"
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

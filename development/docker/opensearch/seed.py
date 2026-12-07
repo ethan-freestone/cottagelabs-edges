@@ -33,8 +33,14 @@ def seed(directory):
         (directory / "records.json").read_text()
     )
 
-    if request(f"/{index}", allow_missing=True) is None:
-        request(f"/{index}", "PUT", mappings)
+    # Reindex from scratch every time for reproducibility
+    request(
+      f"/{index}",
+      "DELETE",
+      allow_missing=True,
+    )
+
+    request(f"/{index}", "PUT", mappings)
 
     lines = []
 
